@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Production Planning</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+input[type="number"]{-moz-appearance:textfield;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f7;color:#1d1d1f;font-size:14px;}
+.topbar{background:#fff;border-bottom:1px solid #e5e5e5;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:100;}
+.topbar-title{font-size:16px;font-weight:600;color:#1d1d1f;}
+.topbar-sub{font-size:12px;color:#6e6e73;margin-left:8px;}
+.tabs{display:flex;gap:2px;overflow-x:auto;padding:0 24px;background:#fff;border-bottom:1px solid #e5e5e5;}
+.tab{padding:12px 14px;font-size:13px;cursor:pointer;border:none;background:none;color:#6e6e73;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;}
+.tab.active{color:#0071e3;border-bottom:2px solid #0071e3;font-weight:500;}
+.tab:hover{color:#1d1d1f;}
+.main{padding:24px;max-width:1200px;margin:0 auto;}
+.section{display:none;}
+.section.active{display:block;}
+.header-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.title{font-size:17px;font-weight:600;color:#1d1d1f;}
+.subtitle{font-size:12px;color:#6e6e73;margin-top:3px;}
+.btn{padding:7px 16px;font-size:13px;border:1px solid #d2d2d7;border-radius:8px;background:#fff;color:#1d1d1f;cursor:pointer;font-weight:500;}
+.btn:hover{background:#f5f5f7;}
+.btn-primary{background:#0071e3;color:#fff;border-color:#0071e3;}
+.btn-primary:hover{background:#0077ed;}
+.btn-sm{padding:5px 12px;font-size:12px;}
+.btn-danger{color:#ff3b30;border-color:#ffd2d0;}
+.btn-green{background:#34c759;color:#fff;border-color:#34c759;}
+.btn-green:hover{background:#30b353;}
+.btn-amber{background:#ff9500;color:#fff;border-color:#ff9500;}
+.btn-amber:hover{background:#e68600;}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;overflow:hidden;margin-bottom:16px;}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;}
+th{padding:10px 12px;text-align:left;font-weight:500;font-size:12px;color:#6e6e73;border-bottom:1px solid #e5e5e5;background:#f9f9fb;}
+td{padding:10px 12px;border-bottom:1px solid #f0f0f5;color:#1d1d1f;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#f9f9fb;}
+input[type="text"],input[type="number"],select{font-size:13px;padding:5px 9px;border:1px solid #d2d2d7;border-radius:6px;background:#fff;color:#1d1d1f;width:100%;font-family:inherit;}
+input[type="text"]:focus,input[type="number"]:focus,select:focus{outline:none;border-color:#0071e3;box-shadow:0 0 0 3px rgba(0,113,227,0.15);}
+input[type="number"]{text-align:right;}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-blue{background:#e8f0fe;color:#1a73e8;}
+.badge-green{background:#e6f4ea;color:#137333;}
+.badge-amber{background:#fff3e0;color:#e65100;}
+.metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.metric{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:14px 18px;}
+.metric-label{font-size:11px;color:#6e6e73;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;font-weight:500;}
+.metric-value{font-size:24px;font-weight:600;color:#1d1d1f;}
+.metric-sub{font-size:11px;color:#6e6e73;margin-top:3px;}
+.negative{color:#ff3b30;}
+.positive{color:#34c759;}
+.empty{text-align:center;padding:32px;color:#aeaeb2;font-size:13px;}
+.tag{display:inline-flex;align-items:center;padding:3px 9px;background:#e8f0fe;color:#1a73e8;border-radius:20px;font-size:11px;font-weight:500;}
+.tag-green{background:#e6f4ea;color:#137333;}
+.row-group td{font-weight:600;font-size:12px;color:#6e6e73;padding:7px 12px;background:#f9f9fb;}
+.fdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;}
+.hint{font-size:12px;color:#aeaeb2;margin-top:-8px;margin-bottom:14px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0;}
+.state-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:16px 20px;margin-bottom:12px;}
+.save-panel{background:#f9f9fb;border:1px solid #e5e5e5;border-radius:12px;padding:16px 20px;margin-bottom:20px;}
+.save-panel textarea{width:100%;height:90px;font-size:11px;font-family:monospace;margin-top:10px;resize:vertical;border:1px solid #d2d2d7;border-radius:6px;padding:8px;background:#fff;color:#1d1d1f;}
+.save-panel textarea:focus{outline:none;border-color:#0071e3;}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:11px 22px;border-radius:20px;font-size:13px;font-weight:500;z-index:999;display:none;box-shadow:0 4px 24px rgba(0,0,0,0.18);}
+.save-info{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.save-info-item{font-size:11px;color:#6e6e73;background:#fff;border:1px solid #e5e5e5;border-radius:20px;padding:3px 10px;}
+.filter-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.filter-bar select{width:auto;min-width:130px;}
+@media(max-width:600px){.metric-row{grid-template-columns:1fr 1fr;}.main{padding:12px;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:baseline;gap:8px;">
+    <span class="topbar-title">Production Planning</span>
+    <span class="topbar-sub">Supply chain stock tracker</span>
+  </div>
+  <button class="btn btn-green btn-sm" onclick="switchTab('save')">💾 Save / Load</button>
+</div>
+
+<div class="tabs">
+  <button class="tab" onclick="switchTab('save')">💾 Save / Load</button>
+  <button class="tab" onclick="switchTab('factories')">Factories</button>
+  <button class="tab" onclick="switchTab('skus')">SKUs</button>
+  <button class="tab" onclick="switchTab('state-sku')">State-SKU</button>
+  <button class="tab" onclick="switchTab('factory-sku')">Factory-SKU</button>
+  <button class="tab active" onclick="switchTab('factory-plan')">Factory plan</button>
+  <button class="tab" onclick="switchTab('dist-plan')">Distributor plan</button>
+  <button class="tab" onclick="switchTab('summary')">Summary</button>
+</div>
+
+<div class="main">
+<div class="toast" id="toast"></div>
+
+<!-- SAVE / LOAD -->
+<div id="section-save" class="section">
+  <div class="header-row">
+    <div><div class="title">Save / Load</div><div class="subtitle">Full snapshot — all masters and plan data in one snippet</div></div>
+  </div>
+  <div class="save-panel">
+    <div style="font-size:13px;font-weight:600;margin-bottom:4px;">⬆ Export — save everything</div>
+    <div style="font-size:12px;color:#6e6e73;margin-bottom:10px;">Click Export to generate a snapshot of all your data. Copy it and keep it safe (notes, email, etc).</div>
+    <button class="btn btn-green btn-sm" onclick="exportData()">⬆ Export all data</button>
+    <textarea id="export-box" placeholder="Your full snapshot will appear here — copy it all." readonly></textarea>
+    <div class="save-info" id="save-info"></div>
+  </div>
+  <div class="save-panel">
+    <div style="font-size:13px;font-weight:600;margin-bottom:4px;">⬇ Load — restore a snapshot</div>
+    <div style="font-size:12px;color:#6e6e73;margin-bottom:10px;">Paste a previously exported snippet below and click Load to restore all data.</div>
+    <textarea id="import-box" placeholder="Paste your exported snapshot here..."></textarea>
+    <button class="btn btn-amber btn-sm" style="margin-top:10px;" onclick="importData()">⬇ Load data</button>
+  </div>
+</div>
+
+<!-- FACTORIES -->
+<div id="section-factories" class="section">
+  <div class="header-row">
+    <div><div class="title">Factory master</div><div class="subtitle">Define your production facilities</div></div>
+    <button class="btn btn-primary btn-sm" onclick="addFactory()">+ Add factory</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th style="width:22%">Code</th><th style="width:48%">Name</th><th style="width:18%">Combos</th><th style="width:12%"></th></tr></thead>
+      <tbody id="factory-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SKUS -->
+<div id="section-skus" class="section">
+  <div class="header-row">
+    <div><div class="title">SKU master</div><div class="subtitle">Define your products</div></div>
+    <button class="btn btn-primary btn-sm" onclick="addSKU()">+ Add SKU</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th style="width:30%">SKU code</th><th style="width:38%">Name</th><th style="width:18%">Unit</th><th style="width:14%"></th></tr></thead>
+      <tbody id="sku-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- STATE-SKU -->
+<div id="section-state-sku" class="section">
+  <div class="header-row">
+    <div><div class="title">State-SKU master</div><div class="subtitle">Which SKUs are sold in which states</div></div>
+    <button class="btn btn-primary btn-sm" onclick="addStateRow()">+ Add state</button>
+  </div>
+  <p class="hint">Blue = active in this state. Click any chip to toggle on or off.</p>
+  <div id="state-sku-container"></div>
+</div>
+
+<!-- FACTORY-SKU -->
+<div id="section-factory-sku" class="section">
+  <div class="header-row">
+    <div><div class="title">Factory-SKU master</div><div class="subtitle">Which factory manufactures each SKU-state combo — ring-fenced per state</div></div>
+  </div>
+  <div class="card" style="overflow-x:auto;">
+    <table style="min-width:480px;">
+      <thead><tr><th style="width:30%">SKU</th><th style="width:25%">State</th><th style="width:30%">Factory</th><th style="width:15%">Code</th></tr></thead>
+      <tbody id="factory-sku-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FACTORY PLAN -->
+<div id="section-factory-plan" class="section">
+  <div class="header-row">
+    <div><div class="title">Factory plan</div><div class="subtitle">Opening + Production − Primary = Closing · Opening auto-carries from prior month · Jan opening is editable</div></div>
+    <div class="filter-bar">
+      <select id="fp-month" onchange="renderFactoryPlan()">
+        <option value="2025-01">Jan 2025</option><option value="2025-02">Feb 2025</option>
+        <option value="2025-03">Mar 2025</option><option value="2025-04">Apr 2025</option>
+        <option value="2025-05">May 2025</option><option value="2025-06">Jun 2025</option>
+        <option value="2025-07">Jul 2025</option><option value="2025-08">Aug 2025</option>
+        <option value="2025-09">Sep 2025</option><option value="2025-10">Oct 2025</option>
+        <option value="2025-11">Nov 2025</option><option value="2025-12">Dec 2025</option>
+      </select>
+      <select id="fp-factory" onchange="renderFactoryPlan()"><option value="all">All factories</option></select>
+      <select id="fp-state" onchange="renderFactoryPlan()"><option value="all">All states</option></select>
+    </div>
+  </div>
+  <div class="metric-row" id="fp-metrics"></div>
+  <div class="card" style="overflow-x:auto;">
+    <table style="min-width:650px;">
+      <thead>
+        <tr>
+          <th style="width:16%">SKU</th><th style="width:13%">State</th><th style="width:10%">Factory</th>
+          <th style="width:13%;text-align:right">Opening</th>
+          <th style="width:13%;text-align:right">Production</th>
+          <th style="width:13%;text-align:right">Primary</th>
+          <th style="width:13%;text-align:right">Closing</th>
+          <th style="width:9%;text-align:right">Util%</th>
+        </tr>
+      </thead>
+      <tbody id="fp-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- DISTRIBUTOR PLAN -->
+<div id="section-dist-plan" class="section">
+  <div class="header-row">
+    <div><div class="title">Distributor plan</div><div class="subtitle">Opening (auto) + Primary (auto) − Secondary = Closing · DOS based on 3-month avg secondary</div></div>
+    <div class="filter-bar">
+      <select id="dp-month" onchange="renderDistPlan()">
+        <option value="2025-01">Jan 2025</option><option value="2025-02">Feb 2025</option>
+        <option value="2025-03">Mar 2025</option><option value="2025-04">Apr 2025</option>
+        <option value="2025-05">May 2025</option><option value="2025-06">Jun 2025</option>
+        <option value="2025-07">Jul 2025</option><option value="2025-08">Aug 2025</option>
+        <option value="2025-09">Sep 2025</option><option value="2025-10">Oct 2025</option>
+        <option value="2025-11">Nov 2025</option><option value="2025-12">Dec 2025</option>
+      </select>
+      <select id="dp-state" onchange="renderDistPlan()"><option value="all">All states</option></select>
+    </div>
+  </div>
+  <div class="metric-row" id="dp-metrics"></div>
+  <div class="card" style="overflow-x:auto;">
+    <table style="min-width:700px;">
+      <thead>
+        <tr>
+          <th style="width:15%">SKU</th><th style="width:12%">State</th><th style="width:10%">Factory</th>
+          <th style="width:11%;text-align:right">Opening</th>
+          <th style="width:12%;text-align:right">Primary (auto)</th>
+          <th style="width:12%;text-align:right">Secondary</th>
+          <th style="width:12%;text-align:right">Closing</th>
+          <th style="width:10%;text-align:right">DOS</th>
+          <th style="width:6%;text-align:right">Avg</th>
+        </tr>
+      </thead>
+      <tbody id="dp-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="section-summary" class="section">
+  <div class="header-row">
+    <div><div class="title">Summary</div><div class="subtitle">Factory and distributor closing stocks by factory and state</div></div>
+    <select id="sum-month" onchange="renderSummary()">
+      <option value="2025-01">Jan 2025</option><option value="2025-02">Feb 2025</option>
+      <option value="2025-03">Mar 2025</option><option value="2025-04">Apr 2025</option>
+      <option value="2025-05">May 2025</option><option value="2025-06">Jun 2025</option>
+      <option value="2025-07">Jul 2025</option><option value="2025-08">Aug 2025</option>
+      <option value="2025-09">Sep 2025</option><option value="2025-10">Oct 2025</option>
+      <option value="2025-11">Nov 2025</option><option value="2025-12">Dec 2025</option>
+    </select>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px;">Factory stock — by factory</div>
+      <div class="card"><table><thead><tr><th>Factory</th><th style="text-align:right">Production</th><th style="text-align:right">Primary out</th><th style="text-align:right">Closing</th></tr></thead><tbody id="sum-factory-body"></tbody></table></div>
+    </div>
+    <div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px;">Distributor stock — by state</div>
+      <div class="card"><table><thead><tr><th>State</th><th style="text-align:right">Primary in</th><th style="text-align:right">Secondary</th><th style="text-align:right">Closing</th></tr></thead><tbody id="sum-state-body"></tbody></table></div>
+    </div>
+  </div>
+</div>
+</div><!-- end .main -->
+
+<script>
+const FCOLS=['#0071e3','#34c759','#ff9500','#ff3b30','#5856d6','#ff2d55'];
+const MONTHS=['2025-01','2025-02','2025-03','2025-04','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2025-11','2025-12'];
+
+let factories=[],skus=[],stateSkus=[],factorySkuMap={},fpData={},dpData={};
+
+function showToast(msg,err){var t=document.getElementById('toast');t.textContent=msg;t.style.background=err?'#ff3b30':'#1d1d1f';t.style.display='block';setTimeout(function(){t.style.display='none';},2500);}
+function fcolor(fid){const i=factories.findIndex(f=>f.id===fid);return FCOLS[i%FCOLS.length];}
+function getFactory(fid){return factories.find(f=>f.id===fid);}
+function getSKU(sid){return skus.find(s=>s.id===sid);}
+function getCombos(){const out=[];stateSkus.forEach(ss=>ss.skuIds.forEach(sid=>out.push({state:ss.state,skuId:sid,key:sid+'__'+ss.state})));return out;}
+function monthIndex(m){return MONTHS.indexOf(m);}
+function getFPRaw(key,month){return fpData[month+'||'+key]||null;}
+function setFP(key,month,field,val){var k=month+'||'+key;if(!fpData[k])fpData[k]={production:0,primary:0};fpData[k][field]=val;}
+function getFPOpening(key,month){var mi=monthIndex(month);if(mi<=0)return fpData['__fp_opening__'+key]||0;return calcFPClosing(key,MONTHS[mi-1]);}
+function calcFPClosing(key,month){var d=getFPRaw(key,month)||{};return getFPOpening(key,month)+(d.production||0)-(d.primary||0);}
+function getDPRaw(key,month){return dpData[month+'||'+key]||null;}
+function setDP(key,month,field,val){var k=month+'||'+key;if(!dpData[k])dpData[k]={secondary:0};dpData[k][field]=val;}
+function getDPOpening(key,month){var mi=monthIndex(month);if(mi<=0)return dpData['__dp_opening__'+key]||0;return calcDPClosing(key,MONTHS[mi-1]);}
+function calcDPClosing(key,month){var d=getDPRaw(key,month)||{};var fp=getFPRaw(key,month)||{};return getDPOpening(key,month)+(fp.primary||0)-(d.secondary||0);}
+function avgSecondary(key,month){var mi=monthIndex(month);var vals=[];for(var i=1;i<=3;i++){var idx=mi-i;if(idx>=0){var d=getDPRaw(key,MONTHS[idx])||{};if(d.secondary)vals.push(d.secondary);}}if(vals.length===0){var cur=getDPRaw(key,month)||{};return cur.secondary||0;}return vals.reduce(function(a,b){return a+b;},0)/vals.length;}
+function calcDOS(closing,avgSec){if(!avgSec)return '-';return Math.round(closing/(avgSec/30));}
+
+function exportData(){
+  var data={version:2,factories:factories,skus:skus,stateSkus:stateSkus,factorySkuMap:factorySkuMap,fpData:fpData,dpData:dpData};
+  var box=document.getElementById('export-box');
+  box.value=JSON.stringify(data);box.select();
+  try{document.execCommand('copy');showToast('✓ Copied to clipboard!');}catch(e){showToast('Select all text in the box and copy manually');}
+  document.getElementById('save-info').innerHTML=
+    '<span class="save-info-item">'+factories.length+' factories</span>'+
+    '<span class="save-info-item">'+skus.length+' SKUs</span>'+
+    '<span class="save-info-item">'+stateSkus.length+' states</span>'+
+    '<span class="save-info-item">'+Object.keys(factorySkuMap).length+' factory-SKU mappings</span>'+
+    '<span class="save-info-item">'+Object.keys(fpData).length+' factory plan entries</span>'+
+    '<span class="save-info-item">'+Object.keys(dpData).length+' dist plan entries</span>';
+}
+function importData(){
+  var txt=document.getElementById('import-box').value.trim();
+  if(!txt){showToast('Paste your exported data first',true);return;}
+  try{
+    var data=JSON.parse(txt);
+    if(data.factories)factories=data.factories;
+    if(data.skus)skus=data.skus;
+    if(data.stateSkus)stateSkus=data.stateSkus;
+    if(data.factorySkuMap)factorySkuMap=data.factorySkuMap;
+    if(data.fpData)fpData=data.fpData;
+    if(data.dpData)dpData=data.dpData;
+    updateFilters();renderFactories();
+    showToast('✓ Loaded — '+factories.length+' factories, '+skus.length+' SKUs, '+stateSkus.length+' states');
+    document.getElementById('import-box').value='';
+  }catch(e){showToast('❌ Invalid data — copy the full export',true);}
+}
+
+function switchTab(tab){
+  const names=['save','factories','skus','state-sku','factory-sku','factory-plan','dist-plan','summary'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',names[i]===tab));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('section-'+tab).classList.add('active');
+  if(tab==='factories')renderFactories();
+  if(tab==='skus')renderSKUs();
+  if(tab==='state-sku')renderStateSKU();
+  if(tab==='factory-sku')renderFactorySKU();
+  if(tab==='factory-plan'){updateFilters();renderFactoryPlan();}
+  if(tab==='dist-plan'){updateFilters();renderDistPlan();}
+  if(tab==='summary')renderSummary();
+}
+
+function renderFactories(){
+  document.getElementById('factory-body').innerHTML=factories.length?factories.map(function(f,i){
+    const count=getCombos().filter(c=>factorySkuMap[c.key]===f.id).length;
+    return '<tr><td><div style="display:flex;align-items:center;gap:8px;"><span class="fdot" style="background:'+FCOLS[i%FCOLS.length]+'"></span><input type="text" value="'+f.code+'" onchange="factories.find(x=>x.id===\''+f.id+'\').code=this.value;" style="width:80px"/></div></td><td><input type="text" value="'+f.name+'" onchange="factories.find(x=>x.id===\''+f.id+'\').name=this.value;"/></td><td style="font-size:12px;color:#6e6e73">'+count+' combo'+(count!==1?'s':'')+'</td><td><button class="btn btn-sm btn-danger" onclick="deleteFactory(\''+f.id+'\')" '+(count>0?'disabled title="Remove assignments first"':'')+'">✕</button></td></tr>';
+  }).join(''):'<tr><td colspan="4" class="empty">No factories — load a snapshot or add one.</td></tr>';
+}
+function addFactory(){factories.push({id:'f'+Date.now(),code:'NEW',name:'New factory'});renderFactories();}
+function deleteFactory(id){factories=factories.filter(x=>x.id!==id);renderFactories();}
+
+function renderSKUs(){
+  document.getElementById('sku-body').innerHTML=skus.length?skus.map(function(s){
+    return '<tr><td><input type="text" value="'+s.code+'" onchange="skus.find(x=>x.id===\''+s.id+'\').code=this.value;"/></td><td><input type="text" value="'+s.name+'" onchange="skus.find(x=>x.id===\''+s.id+'\').name=this.value;"/></td><td><input type="text" value="'+s.unit+'" onchange="skus.find(x=>x.id===\''+s.id+'\').unit=this.value;"/></td><td><button class="btn btn-sm btn-danger" onclick="deleteSKU(\''+s.id+'\')">✕</button></td></tr>';
+  }).join(''):'<tr><td colspan="4" class="empty">No SKUs — load a snapshot or add one.</td></tr>';
+}
+function addSKU(){skus.push({id:'sk'+Date.now(),code:'NEW',name:'New SKU',unit:'Cases'});renderSKUs();}
+function deleteSKU(id){skus=skus.filter(x=>x.id!==id);stateSkus.forEach(ss=>{ss.skuIds=ss.skuIds.filter(x=>x!==id);});renderSKUs();}
+
+function renderStateSKU(){
+  const container=document.getElementById('state-sku-container');
+  if(!stateSkus.length){container.innerHTML='<div class="card"><div class="empty">No states yet — load a snapshot or add one.</div></div>';return;}
+  let html='';
+  stateSkus.forEach(function(ss){
+    html+='<div class="state-card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><input type="text" value="'+ss.state+'" style="font-size:15px;font-weight:600;width:180px;" onblur="updateStateName(\''+ss.id+'\',this.value)"/><button class="btn btn-sm btn-danger" onclick="deleteStateRow(\''+ss.id+'\')">✕ Delete state</button></div><div class="chips">';
+    skus.forEach(function(s){
+      const on=ss.skuIds.indexOf(s.id)!==-1;
+      html+=on
+        ?'<button onclick="toggleSKU(\''+ss.id+'\',\''+s.id+'\')" style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;background:#0071e3;color:#fff;border:none;cursor:pointer;">✓ '+s.code+'</button>'
+        :'<button onclick="toggleSKU(\''+ss.id+'\',\''+s.id+'\')" style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:20px;font-size:12px;background:#f5f5f7;color:#6e6e73;border:1px solid #e5e5e5;cursor:pointer;">'+s.code+'</button>';
+    });
+    html+='</div></div>';
+  });
+  container.innerHTML=html;
+}
+function toggleSKU(ssId,skuId){var ss=stateSkus.find(function(x){return x.id===ssId;});if(!ss)return;var idx=ss.skuIds.indexOf(skuId);if(idx!==-1){ss.skuIds.splice(idx,1);delete factorySkuMap[skuId+'__'+ss.state];}else ss.skuIds.push(skuId);renderStateSKU();}
+function updateStateName(ssId,val){var ss=stateSkus.find(function(x){return x.id===ssId;});if(ss)ss.state=val;}
+function deleteStateRow(id){stateSkus=stateSkus.filter(function(x){return x.id!==id;});renderStateSKU();}
+function addStateRow(){stateSkus.push({id:'ss'+Date.now(),state:'New state',skuIds:[]});renderStateSKU();}
+
+function renderFactorySKU(){
+  var body=document.getElementById('factory-sku-body');
+  var combos=getCombos();
+  if(!combos.length){body.innerHTML='<tr><td colspan="4" class="empty">No combos yet. Set up State-SKU master first.</td></tr>';return;}
+  var grouped={};
+  combos.forEach(function(c){if(!grouped[c.state])grouped[c.state]=[];grouped[c.state].push(c);});
+  var rows='';
+  Object.keys(grouped).sort().forEach(function(state){
+    rows+='<tr class="row-group"><td colspan="4"><span class="tag tag-green">'+state+'</span></td></tr>';
+    grouped[state].forEach(function(c){
+      var sku=getSKU(c.skuId);var assignedFid=factorySkuMap[c.key]||'';var f=assignedFid?getFactory(assignedFid):null;
+      var opts='<option value="">— unassigned —</option>'+factories.map(function(fac){return '<option value="'+fac.id+'"'+(fac.id===assignedFid?' selected':'')+'>'+fac.code+'</option>';}).join('');
+      rows+='<tr><td><span class="badge badge-blue" style="font-size:11px">'+(sku?sku.code:'?')+'</span></td><td><span class="tag">'+state+'</span></td><td><select onchange="assignFactory(\''+c.key+'\',this.value)">'+opts+'</select></td><td>'+(f?'<span class="fdot" style="background:'+fcolor(f.id)+'"></span><strong>'+f.code+'</strong>':'')+'</td></tr>';
+    });
+  });
+  body.innerHTML=rows;
+}
+function assignFactory(key,fid){if(fid)factorySkuMap[key]=fid;else delete factorySkuMap[key];renderFactorySKU();updateFilters();}
+
+function updateFilters(){
+  var fpf=document.getElementById('fp-factory'),fps=document.getElementById('fp-state'),dps=document.getElementById('dp-state');
+  var states=[...new Set(stateSkus.map(function(s){return s.state;}))].sort();
+  if(fpf){var cv=fpf.value;fpf.innerHTML='<option value="all">All factories</option>'+factories.map(function(f){return '<option value="'+f.id+'"'+(f.id===cv?' selected':'')+'>'+f.code+'</option>';}).join('');}
+  if(fps){var cv2=fps.value;fps.innerHTML='<option value="all">All states</option>'+states.map(function(s){return '<option'+(s===cv2?' selected':'')+'>'+s+'</option>';}).join('');}
+  if(dps){var cv3=dps.value;dps.innerHTML='<option value="all">All states</option>'+states.map(function(s){return '<option'+(s===cv3?' selected':'')+'>'+s+'</option>';}).join('');}
+}
+
+function renderFactoryPlan(){
+  var month=document.getElementById('fp-month').value;
+  var ff=document.getElementById('fp-factory').value;
+  var sf=document.getElementById('fp-state').value;
+  var combos=getCombos();
+  if(ff!=='all')combos=combos.filter(function(c){return factorySkuMap[c.key]===ff;});
+  if(sf!=='all')combos=combos.filter(function(c){return c.state===sf;});
+  var tprod=0,tprim=0,tc=0;
+  combos.forEach(function(c){var d=getFPRaw(c.key,month)||{};tprod+=d.production||0;tprim+=d.primary||0;tc+=calcFPClosing(c.key,month);});
+  document.getElementById('fp-metrics').innerHTML=
+    '<div class="metric"><div class="metric-label">Combos</div><div class="metric-value">'+combos.length+'</div></div>'+
+    '<div class="metric"><div class="metric-label">Production</div><div class="metric-value">'+tprod.toLocaleString()+'</div><div class="metric-sub">units planned</div></div>'+
+    '<div class="metric"><div class="metric-label">Primary out</div><div class="metric-value">'+tprim.toLocaleString()+'</div><div class="metric-sub">to distributor</div></div>'+
+    '<div class="metric"><div class="metric-label">Factory closing</div><div class="metric-value'+(tc<0?' negative':'')+'">'+tc.toLocaleString()+'</div></div>';
+  var body=document.getElementById('fp-body');
+  if(!combos.length){body.innerHTML='<tr><td colspan="8" class="empty">No combos yet. Complete masters first.</td></tr>';return;}
+  var byFactory={};
+  combos.forEach(function(c){var fid=factorySkuMap[c.key]||'unassigned';if(!byFactory[fid])byFactory[fid]=[];byFactory[fid].push(c);});
+  var rows='';
+  Object.keys(byFactory).forEach(function(fid){
+    var f=getFactory(fid);
+    rows+='<tr class="row-group"><td colspan="8"><span class="fdot" style="background:'+(f?fcolor(fid):'#999')+'"></span>'+(f?f.code:'Unassigned')+'</td></tr>';
+    byFactory[fid].forEach(function(c){
+      var sku=getSKU(c.skuId);var d=getFPRaw(c.key,month)||{};
+      var opening=getFPOpening(c.key,month);var closing=calcFPClosing(c.key,month);
+      var mi=monthIndex(month);var openingEditable=mi===0;
+      rows+='<tr>'+
+        '<td><span class="badge badge-blue" style="font-size:11px">'+(sku?sku.code:'?')+'</span></td>'+
+        '<td><span class="tag">'+c.state+'</span></td>'+
+        '<td>'+(f?'<span class="fdot" style="background:'+fcolor(fid)+'"></span><span style="font-size:12px">'+f.code+'</span>':'')+'</td>'+
+        '<td style="text-align:right">'+(openingEditable?'<input type="number" min="0" value="'+(fpData['__fp_opening__'+c.key]||0)+'" style="width:75px" onchange="fpData[\'__fp_opening__\'+\''+c.key+'\']=+this.value;renderFactoryPlan();"/>':'<span style="color:#aeaeb2;font-size:13px">'+opening.toLocaleString()+'</span>')+'</td>'+
+        '<td style="text-align:right"><input type="number" min="0" value="'+(d.production||0)+'" style="width:75px" onchange="setFP(\''+c.key+'\',\''+month+'\',\'production\',+this.value);renderFactoryPlan();"/></td>'+
+        '<td style="text-align:right"><input type="number" min="0" value="'+(d.primary||0)+'" style="width:75px" onchange="setFP(\''+c.key+'\',\''+month+'\',\'primary\',+this.value);renderFactoryPlan();renderDistPlan();"/></td>'+
+        '<td style="text-align:right;font-weight:600" class="'+(closing<0?'negative':closing>0?'positive':'')+'">'+closing.toLocaleString()+'</td>'+
+        '<td style="text-align:right;font-size:12px">'+(d.production?Math.round((d.primary||0)/d.production*100)+'%':'-')+'</td>'+
+      '</tr>';
+    });
+  });
+  body.innerHTML=rows;
+}
+
+function renderDistPlan(){
+  var month=document.getElementById('dp-month').value;
+  var sf=document.getElementById('dp-state').value;
+  var combos=getCombos();
+  if(sf!=='all')combos=combos.filter(function(c){return c.state===sf;});
+  var tprim=0,tsec=0,tc=0;
+  combos.forEach(function(c){var fp=getFPRaw(c.key,month)||{};var dp=getDPRaw(c.key,month)||{};tprim+=fp.primary||0;tsec+=dp.secondary||0;tc+=calcDPClosing(c.key,month);});
+  document.getElementById('dp-metrics').innerHTML=
+    '<div class="metric"><div class="metric-label">Combos</div><div class="metric-value">'+combos.length+'</div></div>'+
+    '<div class="metric"><div class="metric-label">Primary in</div><div class="metric-value">'+tprim.toLocaleString()+'</div><div class="metric-sub">from factory</div></div>'+
+    '<div class="metric"><div class="metric-label">Secondary</div><div class="metric-value">'+tsec.toLocaleString()+'</div><div class="metric-sub">retail offtake</div></div>'+
+    '<div class="metric"><div class="metric-label">Dist. closing</div><div class="metric-value'+(tc<0?' negative':'')+'">'+tc.toLocaleString()+'</div></div>';
+  var body=document.getElementById('dp-body');
+  if(!combos.length){body.innerHTML='<tr><td colspan="9" class="empty">No combos yet.</td></tr>';return;}
+  var byState={};
+  combos.forEach(function(c){if(!byState[c.state])byState[c.state]=[];byState[c.state].push(c);});
+  var rows='';
+  Object.keys(byState).sort().forEach(function(state){
+    rows+='<tr class="row-group"><td colspan="9"><span class="tag tag-green">'+state+'</span></td></tr>';
+    byState[state].forEach(function(c){
+      var sku=getSKU(c.skuId);var f=factorySkuMap[c.key]?getFactory(factorySkuMap[c.key]):null;
+      var fp=getFPRaw(c.key,month)||{};var dp=getDPRaw(c.key,month)||{};
+      var opening=getDPOpening(c.key,month);var closing=calcDPClosing(c.key,month);
+      var mi=monthIndex(month);var openingEditable=mi===0;
+      var avg=avgSecondary(c.key,month);var dos=calcDOS(closing,avg);
+      var dc=typeof dos==='number'?(dos<7?'negative':dos>30?'positive':''):'';
+      var avgMonths=0;for(var i=1;i<=3;i++){var idx=mi-i;if(idx>=0){var dd=getDPRaw(c.key,MONTHS[idx])||{};if(dd.secondary)avgMonths++;}}
+      var avgLabel=avgMonths>0?avgMonths+'m':'cur';
+      rows+='<tr>'+
+        '<td><span class="badge badge-blue" style="font-size:11px">'+(sku?sku.code:'?')+'</span></td>'+
+        '<td><span class="tag">'+state+'</span></td>'+
+        '<td>'+(f?'<span class="fdot" style="background:'+fcolor(f.id)+'"></span><span style="font-size:12px">'+f.code+'</span>':'—')+'</td>'+
+        '<td style="text-align:right">'+(openingEditable?'<input type="number" min="0" value="'+(dpData['__dp_opening__'+c.key]||0)+'" style="width:75px" onchange="dpData[\'__dp_opening__\'+\''+c.key+'\']=+this.value;renderDistPlan();"/>':'<span style="color:#aeaeb2;font-size:13px">'+opening.toLocaleString()+'</span>')+'</td>'+
+        '<td style="text-align:right"><span class="badge badge-amber" style="font-size:11px;min-width:55px;text-align:right;display:inline-block;">'+(fp.primary||0).toLocaleString()+'</span></td>'+
+        '<td style="text-align:right"><input type="number" min="0" value="'+(dp.secondary||0)+'" style="width:75px" onchange="setDP(\''+c.key+'\',\''+month+'\',\'secondary\',+this.value);renderDistPlan();"/></td>'+
+        '<td style="text-align:right;font-weight:600" class="'+(closing<0?'negative':closing>0?'positive':'')+'">'+closing.toLocaleString()+'</td>'+
+        '<td style="text-align:right;font-size:12px" class="'+dc+'">'+(typeof dos==='number'?dos+'d':dos)+'</td>'+
+        '<td style="text-align:right;font-size:10px;color:#aeaeb2">'+avgLabel+'</td>'+
+      '</tr>';
+    });
+  });
+  body.innerHTML=rows;
+}
+
+function renderSummary(){
+  var month=document.getElementById('sum-month').value;
+  var combos=getCombos();
+  document.getElementById('sum-factory-body').innerHTML=factories.length?factories.map(function(f,i){
+    var fc=combos.filter(function(c){return factorySkuMap[c.key]===f.id;});
+    var prod=0,prim=0,cl=0;
+    fc.forEach(function(c){var d=getFPRaw(c.key,month)||{};prod+=d.production||0;prim+=d.primary||0;cl+=calcFPClosing(c.key,month);});
+    return '<tr><td><span class="fdot" style="background:'+FCOLS[i%FCOLS.length]+'"></span><strong>'+f.code+'</strong><div style="font-size:11px;color:#aeaeb2">'+fc.length+' combos</div></td><td style="text-align:right">'+prod.toLocaleString()+'</td><td style="text-align:right">'+prim.toLocaleString()+'</td><td style="text-align:right;font-weight:600" class="'+(cl<0?'negative':'')+'">'+cl.toLocaleString()+'</td></tr>';
+  }).join(''):'<tr><td colspan="4" class="empty">No data</td></tr>';
+  var states=[...new Set(stateSkus.map(function(s){return s.state;}))].sort();
+  document.getElementById('sum-state-body').innerHTML=states.length?states.map(function(state){
+    var sc=combos.filter(function(c){return c.state===state;});
+    var prim=0,sec=0,cl=0;
+    sc.forEach(function(c){var fp=getFPRaw(c.key,month)||{};var dp=getDPRaw(c.key,month)||{};prim+=fp.primary||0;sec+=dp.secondary||0;cl+=calcDPClosing(c.key,month);});
+    return '<tr><td><span class="badge badge-green">'+state+'</span><div style="font-size:11px;color:#aeaeb2">'+sc.length+' SKUs</div></td><td style="text-align:right">'+prim.toLocaleString()+'</td><td style="text-align:right">'+sec.toLocaleString()+'</td><td style="text-align:right;font-weight:600" class="'+(cl<0?'negative':'')+'">'+cl.toLocaleString()+'</td></tr>';
+  }).join(''):'<tr><td colspan="4" class="empty">No data</td></tr>';
+}
+
+// Start on factory plan tab
+switchTab('factory-plan');
+</script>
+</body>
+</html>
