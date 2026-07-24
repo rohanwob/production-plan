@@ -71,6 +71,7 @@ input[type="number"]{text-align:right;}
 .filter-bar select{width:auto;min-width:130px;}
 @media(max-width:600px){.metric-row{grid-template-columns:1fr 1fr;}.main{padding:12px;}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -91,6 +92,7 @@ input[type="number"]{text-align:right;}
   <button class="tab active" onclick="switchTab('factory-plan')">Factory plan</button>
   <button class="tab" onclick="switchTab('dist-plan')">Distributor plan</button>
   <button class="tab" onclick="switchTab('summary')">Summary</button>
+  <button class="tab" onclick="downloadExcel()" style="color:#34c759;font-weight:600;">⬇ Download Excel</button>
 </div>
 
 <div class="main">
@@ -170,15 +172,39 @@ input[type="number"]{text-align:right;}
 <!-- FACTORY PLAN -->
 <div id="section-factory-plan" class="section">
   <div class="header-row">
-    <div><div class="title">Factory plan</div><div class="subtitle">Opening + Production − Primary = Closing · Opening auto-carries from prior month · Jan opening is editable</div></div>
+    <div><div class="title">Factory plan</div><div class="subtitle">Opening + Production − Primary = Closing · Opening auto-carries from prior month · Jul 2026 opening is editable</div></div>
     <div class="filter-bar">
       <select id="fp-month" onchange="renderFactoryPlan()">
-        <option value="2025-01">Jan 2025</option><option value="2025-02">Feb 2025</option>
-        <option value="2025-03">Mar 2025</option><option value="2025-04">Apr 2025</option>
-        <option value="2025-05">May 2025</option><option value="2025-06">Jun 2025</option>
-        <option value="2025-07">Jul 2025</option><option value="2025-08">Aug 2025</option>
-        <option value="2025-09">Sep 2025</option><option value="2025-10">Oct 2025</option>
-        <option value="2025-11">Nov 2025</option><option value="2025-12">Dec 2025</option>
+        <option value="2026-07" selected>Jul 2026</option>
+        <option value="2026-08">Aug 2026</option>
+        <option value="2026-09">Sep 2026</option>
+        <option value="2026-10">Oct 2026</option>
+        <option value="2026-11">Nov 2026</option>
+        <option value="2026-12">Dec 2026</option>
+        <option value="2027-01">Jan 2027</option>
+        <option value="2027-02">Feb 2027</option>
+        <option value="2027-03">Mar 2027</option>
+        <option value="2027-04">Apr 2027</option>
+        <option value="2027-05">May 2027</option>
+        <option value="2027-06">Jun 2027</option>
+        <option value="2027-07">Jul 2027</option>
+        <option value="2027-08">Aug 2027</option>
+        <option value="2027-09">Sep 2027</option>
+        <option value="2027-10">Oct 2027</option>
+        <option value="2027-11">Nov 2027</option>
+        <option value="2027-12">Dec 2027</option>
+        <option value="2028-01">Jan 2028</option>
+        <option value="2028-02">Feb 2028</option>
+        <option value="2028-03">Mar 2028</option>
+        <option value="2028-04">Apr 2028</option>
+        <option value="2028-05">May 2028</option>
+        <option value="2028-06">Jun 2028</option>
+        <option value="2028-07">Jul 2028</option>
+        <option value="2028-08">Aug 2028</option>
+        <option value="2028-09">Sep 2028</option>
+        <option value="2028-10">Oct 2028</option>
+        <option value="2028-11">Nov 2028</option>
+        <option value="2028-12">Dec 2028</option>
       </select>
       <select id="fp-factory" onchange="renderFactoryPlan()"><option value="all">All factories</option></select>
       <select id="fp-state" onchange="renderFactoryPlan()"><option value="all">All states</option></select>
@@ -205,15 +231,39 @@ input[type="number"]{text-align:right;}
 <!-- DISTRIBUTOR PLAN -->
 <div id="section-dist-plan" class="section">
   <div class="header-row">
-    <div><div class="title">Distributor plan</div><div class="subtitle">Opening (auto) + Primary (auto) − Secondary = Closing · DOS based on 3-month avg secondary</div></div>
+    <div><div class="title">Distributor plan</div><div class="subtitle">Opening (auto from prior month, editable in Jul 2026) + Primary (auto) − Secondary = Closing · DOS = 3-month avg secondary</div></div>
     <div class="filter-bar">
       <select id="dp-month" onchange="renderDistPlan()">
-        <option value="2025-01">Jan 2025</option><option value="2025-02">Feb 2025</option>
-        <option value="2025-03">Mar 2025</option><option value="2025-04">Apr 2025</option>
-        <option value="2025-05">May 2025</option><option value="2025-06">Jun 2025</option>
-        <option value="2025-07">Jul 2025</option><option value="2025-08">Aug 2025</option>
-        <option value="2025-09">Sep 2025</option><option value="2025-10">Oct 2025</option>
-        <option value="2025-11">Nov 2025</option><option value="2025-12">Dec 2025</option>
+        <option value="2026-07" selected>Jul 2026</option>
+        <option value="2026-08">Aug 2026</option>
+        <option value="2026-09">Sep 2026</option>
+        <option value="2026-10">Oct 2026</option>
+        <option value="2026-11">Nov 2026</option>
+        <option value="2026-12">Dec 2026</option>
+        <option value="2027-01">Jan 2027</option>
+        <option value="2027-02">Feb 2027</option>
+        <option value="2027-03">Mar 2027</option>
+        <option value="2027-04">Apr 2027</option>
+        <option value="2027-05">May 2027</option>
+        <option value="2027-06">Jun 2027</option>
+        <option value="2027-07">Jul 2027</option>
+        <option value="2027-08">Aug 2027</option>
+        <option value="2027-09">Sep 2027</option>
+        <option value="2027-10">Oct 2027</option>
+        <option value="2027-11">Nov 2027</option>
+        <option value="2027-12">Dec 2027</option>
+        <option value="2028-01">Jan 2028</option>
+        <option value="2028-02">Feb 2028</option>
+        <option value="2028-03">Mar 2028</option>
+        <option value="2028-04">Apr 2028</option>
+        <option value="2028-05">May 2028</option>
+        <option value="2028-06">Jun 2028</option>
+        <option value="2028-07">Jul 2028</option>
+        <option value="2028-08">Aug 2028</option>
+        <option value="2028-09">Sep 2028</option>
+        <option value="2028-10">Oct 2028</option>
+        <option value="2028-11">Nov 2028</option>
+        <option value="2028-12">Dec 2028</option>
       </select>
       <select id="dp-state" onchange="renderDistPlan()"><option value="all">All states</option></select>
     </div>
@@ -242,12 +292,21 @@ input[type="number"]{text-align:right;}
   <div class="header-row">
     <div><div class="title">Summary</div><div class="subtitle">Factory and distributor closing stocks by factory and state</div></div>
     <select id="sum-month" onchange="renderSummary()">
-      <option value="2025-01">Jan 2025</option><option value="2025-02">Feb 2025</option>
-      <option value="2025-03">Mar 2025</option><option value="2025-04">Apr 2025</option>
-      <option value="2025-05">May 2025</option><option value="2025-06">Jun 2025</option>
-      <option value="2025-07">Jul 2025</option><option value="2025-08">Aug 2025</option>
-      <option value="2025-09">Sep 2025</option><option value="2025-10">Oct 2025</option>
-      <option value="2025-11">Nov 2025</option><option value="2025-12">Dec 2025</option>
+      <option value="2026-07" selected>Jul 2026</option><option value="2026-08">Aug 2026</option>
+      <option value="2026-09">Sep 2026</option><option value="2026-10">Oct 2026</option>
+      <option value="2026-11">Nov 2026</option><option value="2026-12">Dec 2026</option>
+      <option value="2027-01">Jan 2027</option><option value="2027-02">Feb 2027</option>
+      <option value="2027-03">Mar 2027</option><option value="2027-04">Apr 2027</option>
+      <option value="2027-05">May 2027</option><option value="2027-06">Jun 2027</option>
+      <option value="2027-07">Jul 2027</option><option value="2027-08">Aug 2027</option>
+      <option value="2027-09">Sep 2027</option><option value="2027-10">Oct 2027</option>
+      <option value="2027-11">Nov 2027</option><option value="2027-12">Dec 2027</option>
+      <option value="2028-01">Jan 2028</option><option value="2028-02">Feb 2028</option>
+      <option value="2028-03">Mar 2028</option><option value="2028-04">Apr 2028</option>
+      <option value="2028-05">May 2028</option><option value="2028-06">Jun 2028</option>
+      <option value="2028-07">Jul 2028</option><option value="2028-08">Aug 2028</option>
+      <option value="2028-09">Sep 2028</option><option value="2028-10">Oct 2028</option>
+      <option value="2028-11">Nov 2028</option><option value="2028-12">Dec 2028</option>
     </select>
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
@@ -265,7 +324,7 @@ input[type="number"]{text-align:right;}
 
 <script>
 const FCOLS=['#0071e3','#34c759','#ff9500','#ff3b30','#5856d6','#ff2d55'];
-const MONTHS=['2025-01','2025-02','2025-03','2025-04','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2025-11','2025-12'];
+const MONTHS=['2026-07','2026-08','2026-09','2026-10','2026-11','2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11','2027-12','2028-01','2028-02','2028-03','2028-04','2028-05','2028-06','2028-07','2028-08','2028-09','2028-10','2028-11','2028-12'];
 
 let factories=[],skus=[],stateSkus=[],factorySkuMap={},fpData={},dpData={};
 
@@ -496,6 +555,149 @@ function renderSummary(){
     sc.forEach(function(c){var fp=getFPRaw(c.key,month)||{};var dp=getDPRaw(c.key,month)||{};prim+=fp.primary||0;sec+=dp.secondary||0;cl+=calcDPClosing(c.key,month);});
     return '<tr><td><span class="badge badge-green">'+state+'</span><div style="font-size:11px;color:#aeaeb2">'+sc.length+' SKUs</div></td><td style="text-align:right">'+prim.toLocaleString()+'</td><td style="text-align:right">'+sec.toLocaleString()+'</td><td style="text-align:right;font-weight:600" class="'+(cl<0?'negative':'')+'">'+cl.toLocaleString()+'</td></tr>';
   }).join(''):'<tr><td colspan="4" class="empty">No data</td></tr>';
+}
+
+// ── download excel ────────────────────────────────────────────────────────────
+function downloadExcel(){
+  var month = document.getElementById('fp-month').value;
+  var monthLabel = document.getElementById('fp-month').options[document.getElementById('fp-month').selectedIndex].text;
+  var wb = XLSX.utils.book_new();
+
+  // ── Sheet 1: Factory Plan ──────────────────────────────────────────────────
+  var fpRows = [
+    ['Factory Plan — ' + monthLabel],
+    [],
+    ['SKU', 'State', 'Factory', 'Opening', 'Production', 'Primary', 'Closing', 'Util%']
+  ];
+  var combos = getCombos();
+  // group by factory
+  var byFactory = {};
+  combos.forEach(function(c){ var fid=factorySkuMap[c.key]||'unassigned'; if(!byFactory[fid])byFactory[fid]=[]; byFactory[fid].push(c); });
+  Object.keys(byFactory).forEach(function(fid){
+    var f = getFactory(fid);
+    fpRows.push([f ? f.code : 'Unassigned', '', '', '', '', '', '', '']);
+    byFactory[fid].forEach(function(c){
+      var sku = getSKU(c.skuId);
+      var d = getFPRaw(c.key, month) || {};
+      var opening = getFPOpening(c.key, month);
+      var closing = calcFPClosing(c.key, month);
+      var util = d.production ? Math.round((d.primary||0)/d.production*100)+'%' : '-';
+      fpRows.push([
+        sku ? sku.code : '?',
+        c.state,
+        f ? f.code : '',
+        opening,
+        d.production || 0,
+        d.primary || 0,
+        closing,
+        util
+      ]);
+    });
+  });
+  // totals row
+  var tprod=0,tprim=0,tc=0;
+  combos.forEach(function(c){var d=getFPRaw(c.key,month)||{};tprod+=d.production||0;tprim+=d.primary||0;tc+=calcFPClosing(c.key,month);});
+  fpRows.push([]);
+  fpRows.push(['TOTAL', '', '', '', tprod, tprim, tc, '']);
+
+  var ws1 = XLSX.utils.aoa_to_sheet(fpRows);
+  // column widths
+  ws1['!cols'] = [{wch:16},{wch:12},{wch:10},{wch:12},{wch:12},{wch:12},{wch:12},{wch:8}];
+  // merge title cell
+  ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:7}}];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Factory Plan');
+
+  // ── Sheet 2: Distributor Plan ──────────────────────────────────────────────
+  var dpRows = [
+    ['Distributor Plan — ' + monthLabel],
+    [],
+    ['SKU', 'State', 'Factory', 'Opening', 'Primary (auto)', 'Secondary', 'Closing', 'DOS (days)', 'Avg basis']
+  ];
+  // group by state
+  var byState = {};
+  combos.forEach(function(c){ if(!byState[c.state])byState[c.state]=[]; byState[c.state].push(c); });
+  Object.keys(byState).sort().forEach(function(state){
+    dpRows.push([state, '', '', '', '', '', '', '', '']);
+    byState[state].forEach(function(c){
+      var sku = getSKU(c.skuId);
+      var f = factorySkuMap[c.key] ? getFactory(factorySkuMap[c.key]) : null;
+      var fp = getFPRaw(c.key, month) || {};
+      var dp = getDPRaw(c.key, month) || {};
+      var opening = getDPOpening(c.key, month);
+      var closing = calcDPClosing(c.key, month);
+      var avg = avgSecondary(c.key, month);
+      var dos = calcDOS(closing, avg);
+      var mi = monthIndex(month);
+      var avgMonths=0; for(var i=1;i<=3;i++){var idx=mi-i;if(idx>=0){var dd=getDPRaw(c.key,MONTHS[idx])||{};if(dd.secondary)avgMonths++;}}
+      var avgLabel = avgMonths > 0 ? avgMonths + ' months' : 'Current month';
+      dpRows.push([
+        sku ? sku.code : '?',
+        state,
+        f ? f.code : '',
+        opening,
+        fp.primary || 0,
+        dp.secondary || 0,
+        closing,
+        typeof dos === 'number' ? dos : '-',
+        avgLabel
+      ]);
+    });
+  });
+  // totals
+  var tprim2=0,tsec=0,tc2=0;
+  combos.forEach(function(c){var fp=getFPRaw(c.key,month)||{};var dp=getDPRaw(c.key,month)||{};tprim2+=fp.primary||0;tsec+=dp.secondary||0;tc2+=calcDPClosing(c.key,month);});
+  dpRows.push([]);
+  dpRows.push(['TOTAL', '', '', '', tprim2, tsec, tc2, '', '']);
+
+  var ws2 = XLSX.utils.aoa_to_sheet(dpRows);
+  ws2['!cols'] = [{wch:16},{wch:12},{wch:10},{wch:12},{wch:14},{wch:12},{wch:12},{wch:12},{wch:14}];
+  ws2['!merges'] = [{s:{r:0,c:0},e:{r:0,c:8}}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Distributor Plan');
+
+  // ── Sheet 3: Summary ──────────────────────────────────────────────────────
+  var sumRows = [
+    ['Summary — ' + monthLabel],
+    [],
+    ['FACTORY STOCK'],
+    ['Factory', 'Production', 'Primary out', 'Factory Closing']
+  ];
+  factories.forEach(function(f,i){
+    var fc = combos.filter(function(c){return factorySkuMap[c.key]===f.id;});
+    var prod=0,prim=0,cl=0;
+    fc.forEach(function(c){var d=getFPRaw(c.key,month)||{};prod+=d.production||0;prim+=d.primary||0;cl+=calcFPClosing(c.key,month);});
+    sumRows.push([f.code, prod, prim, cl]);
+  });
+  // factory total
+  var ftprod=0,ftprim=0,ftcl=0;
+  factories.forEach(function(f){
+    var fc=combos.filter(function(c){return factorySkuMap[c.key]===f.id;});
+    fc.forEach(function(c){var d=getFPRaw(c.key,month)||{};ftprod+=d.production||0;ftprim+=d.primary||0;ftcl+=calcFPClosing(c.key,month);});
+  });
+  sumRows.push(['TOTAL', ftprod, ftprim, ftcl]);
+  sumRows.push([]);
+  sumRows.push(['DISTRIBUTOR STOCK']);
+  sumRows.push(['State', 'Primary in', 'Secondary', 'Dist. Closing']);
+  var states2 = [...new Set(stateSkus.map(function(s){return s.state;}))].sort();
+  states2.forEach(function(state){
+    var sc = combos.filter(function(c){return c.state===state;});
+    var prim=0,sec=0,cl=0;
+    sc.forEach(function(c){var fp=getFPRaw(c.key,month)||{};var dp=getDPRaw(c.key,month)||{};prim+=fp.primary||0;sec+=dp.secondary||0;cl+=calcDPClosing(c.key,month);});
+    sumRows.push([state, prim, sec, cl]);
+  });
+  // dist total
+  var dtprim=0,dtsec=0,dtcl=0;
+  combos.forEach(function(c){var fp=getFPRaw(c.key,month)||{};var dp=getDPRaw(c.key,month)||{};dtprim+=fp.primary||0;dtsec+=dp.secondary||0;dtcl+=calcDPClosing(c.key,month);});
+  sumRows.push(['TOTAL', dtprim, dtsec, dtcl]);
+
+  var ws3 = XLSX.utils.aoa_to_sheet(sumRows);
+  ws3['!cols'] = [{wch:20},{wch:14},{wch:14},{wch:16}];
+  ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:3}}];
+  XLSX.utils.book_append_sheet(wb, ws3, 'Summary');
+
+  // ── Download ───────────────────────────────────────────────────────────────
+  var filename = 'Production-Plan-' + monthLabel.replace(' ','-') + '.xlsx';
+  XLSX.writeFile(wb, filename);
+  showToast('✓ Downloaded ' + filename);
 }
 
 // Start on factory plan tab
