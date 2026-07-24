@@ -792,7 +792,14 @@ function renderBlendMaster(){
         html+='<button onclick="deleteBlend(\''+f.id+'\',\''+b.id+'\')" style="padding:4px 10px;font-size:11px;color:#ff3b30;border:1px solid #ffd2d0;border-radius:6px;background:#fff;cursor:pointer;">✕ Delete</button>';
         html+='</div>';
         html+='<div style="display:flex;flex-wrap:wrap;gap:6px;">';
-        skus.forEach(function(s){
+        // only show SKUs that are mapped to this factory in the factory-SKU master
+        var factorySkuIds=getCombos().filter(function(c){return factorySkuMap[c.key]===f.id;}).map(function(c){return c.skuId;});
+        var factorySkuSet=[...new Set(factorySkuIds)];
+        var factorySkuList=skus.filter(function(s){return factorySkuSet.indexOf(s.id)!==-1;});
+        if(!factorySkuList.length){
+          html+='<div style="font-size:12px;color:#aeaeb2;">No SKUs assigned to this factory yet — set up the Factory-SKU master first.</div>';
+        }
+        factorySkuList.forEach(function(s){
           var on=b.skuIds.indexOf(s.id)!==-1;
           var blocked=usedIds.indexOf(s.id)!==-1;
           if(on){
