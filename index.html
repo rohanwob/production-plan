@@ -92,6 +92,8 @@ input[type="number"]{text-align:right;}
   <button class="tab active" onclick="switchTab('factory-plan')">Factory plan</button>
   <button class="tab" onclick="switchTab('dist-plan')">Distributor plan</button>
   <button class="tab" onclick="switchTab('summary')">Summary</button>
+  <button class="tab" onclick="switchTab('blend-master')">Blend master</button>
+  <button class="tab" onclick="switchTab('blend-plan')">Blend plan</button>
   <button class="tab" onclick="downloadExcel()" style="color:#34c759;font-weight:600;">⬇ Download Excel</button>
 </div>
 
@@ -320,6 +322,52 @@ input[type="number"]{text-align:right;}
     </div>
   </div>
 </div>
+
+<!-- BLEND MASTER -->
+<div id="section-blend-master" class="section">
+  <div class="header-row">
+    <div><div class="title">Blend master</div><div class="subtitle">Define blends per factory and assign SKUs — each SKU belongs to one blend only</div></div>
+  </div>
+  <div id="blend-master-container"></div>
+</div>
+
+<!-- BLEND PLAN -->
+<div id="section-blend-plan" class="section">
+  <div class="header-row">
+    <div><div class="title">Blend plan</div><div class="subtitle">Total production per blend per factory for the selected month</div></div>
+    <select id="bp-month" onchange="renderBlendPlan()" style="font-size:13px;padding:5px 9px;border:1px solid #d2d2d7;border-radius:6px;background:#fff;color:#1d1d1f;">
+      <option value="2026-07">Jul 2026</option><option value="2026-08">Aug 2026</option>
+      <option value="2026-09">Sep 2026</option><option value="2026-10">Oct 2026</option>
+      <option value="2026-11">Nov 2026</option><option value="2026-12">Dec 2026</option>
+      <option value="2027-01">Jan 2027</option><option value="2027-02">Feb 2027</option>
+      <option value="2027-03">Mar 2027</option><option value="2027-04">Apr 2027</option>
+      <option value="2027-05">May 2027</option><option value="2027-06">Jun 2027</option>
+      <option value="2027-07">Jul 2027</option><option value="2027-08">Aug 2027</option>
+      <option value="2027-09">Sep 2027</option><option value="2027-10">Oct 2027</option>
+      <option value="2027-11">Nov 2027</option><option value="2027-12">Dec 2027</option>
+      <option value="2028-01">Jan 2028</option><option value="2028-02">Feb 2028</option>
+      <option value="2028-03">Mar 2028</option><option value="2028-04">Apr 2028</option>
+      <option value="2028-05">May 2028</option><option value="2028-06">Jun 2028</option>
+      <option value="2028-07">Jul 2028</option><option value="2028-08">Aug 2028</option>
+      <option value="2028-09">Sep 2028</option><option value="2028-10">Oct 2028</option>
+      <option value="2028-11">Nov 2028</option><option value="2028-12">Dec 2028</option>
+    </select>
+  </div>
+  <div class="card" style="overflow-x:auto;">
+    <table style="min-width:500px;">
+      <thead>
+        <tr>
+          <th style="width:18%">Factory</th>
+          <th style="width:22%">Blend</th>
+          <th style="width:40%">SKUs in blend</th>
+          <th style="width:20%;text-align:right">Total production</th>
+        </tr>
+      </thead>
+      <tbody id="blend-plan-body"></tbody>
+    </table>
+  </div>
+</div>
+
 </div><!-- end .main -->
 
 <script>
@@ -346,7 +394,8 @@ function avgSecondary(key,month){var mi=monthIndex(month);var vals=[];for(var i=
 function calcDOS(closing,avgSec){if(!avgSec)return '-';return Math.round(closing/(avgSec/30));}
 
 function exportData(){
-  var data={version:2,factories:factories,skus:skus,stateSkus:stateSkus,factorySkuMap:factorySkuMap,fpData:fpData,dpData:dpData};
+  var totalBlends=Object.values(blends).reduce(function(s,arr){return s+arr.length;},0);
+  var data={version:3,factories:factories,skus:skus,stateSkus:stateSkus,factorySkuMap:factorySkuMap,fpData:fpData,dpData:dpData,blends:blends};
   var box=document.getElementById('export-box');
   box.value=JSON.stringify(data);box.select();
   try{document.execCommand('copy');showToast('✓ Copied to clipboard!');}catch(e){showToast('Select all text in the box and copy manually');}
@@ -355,6 +404,7 @@ function exportData(){
     '<span class="save-info-item">'+skus.length+' SKUs</span>'+
     '<span class="save-info-item">'+stateSkus.length+' states</span>'+
     '<span class="save-info-item">'+Object.keys(factorySkuMap).length+' factory-SKU mappings</span>'+
+    '<span class="save-info-item">'+totalBlends+' blends</span>'+
     '<span class="save-info-item">'+Object.keys(fpData).length+' factory plan entries</span>'+
     '<span class="save-info-item">'+Object.keys(dpData).length+' dist plan entries</span>';
 }
@@ -369,14 +419,16 @@ function importData(){
     if(data.factorySkuMap)factorySkuMap=data.factorySkuMap;
     if(data.fpData)fpData=data.fpData;
     if(data.dpData)dpData=data.dpData;
+    if(data.blends)blends=data.blends;
     updateFilters();renderFactories();
-    showToast('✓ Loaded — '+factories.length+' factories, '+skus.length+' SKUs, '+stateSkus.length+' states');
+    var totalBlends=Object.values(blends).reduce(function(s,arr){return s+arr.length;},0);
+    showToast('✓ Loaded — '+factories.length+' factories, '+skus.length+' SKUs, '+totalBlends+' blends');
     document.getElementById('import-box').value='';
   }catch(e){showToast('❌ Invalid data — copy the full export',true);}
 }
 
 function switchTab(tab){
-  const names=['save','factories','skus','state-sku','factory-sku','factory-plan','dist-plan','summary'];
+  const names=['save','factories','skus','state-sku','factory-sku','factory-plan','dist-plan','summary','blend-master','blend-plan'];
   document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',names[i]===tab));
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.getElementById('section-'+tab).classList.add('active');
@@ -387,6 +439,8 @@ function switchTab(tab){
   if(tab==='factory-plan'){updateFilters();renderFactoryPlan();}
   if(tab==='dist-plan'){updateFilters();renderDistPlan();}
   if(tab==='summary')renderSummary();
+  if(tab==='blend-master')renderBlendMaster();
+  if(tab==='blend-plan')renderBlendPlan();
 }
 
 function renderFactories(){
@@ -698,6 +752,112 @@ function downloadExcel(){
   var filename = 'Production-Plan-' + monthLabel.replace(' ','-') + '.xlsx';
   XLSX.writeFile(wb, filename);
   showToast('✓ Downloaded ' + filename);
+}
+
+// ── blend master ──────────────────────────────────────────────────────────────
+var blends={};
+
+function usedBlendSkuIds(fid,excludeBid){
+  var used=[];
+  (blends[fid]||[]).forEach(function(b){if(b.id!==excludeBid)b.skuIds.forEach(function(id){used.push(id);});});
+  return used;
+}
+
+function renderBlendMaster(){
+  var container=document.getElementById('blend-master-container');
+  if(!container)return;
+  if(!factories.length){container.innerHTML='<div style="text-align:center;padding:2rem;color:#aeaeb2;">No factories defined — load a snapshot first.</div>';return;}
+  var html='';
+  factories.forEach(function(f,fi){
+    var fblends=blends[f.id]||[];
+    html+='<div style="background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:16px 20px;margin-bottom:16px;">';
+    html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #f0f0f5;">';
+    html+='<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+FCOLS[fi%FCOLS.length]+';margin-right:2px;"></span>';
+    html+='<span style="font-size:15px;font-weight:600;color:#1d1d1f;">'+f.code+'</span>';
+    html+='<span style="font-size:12px;color:#aeaeb2;margin-left:4px;">'+fblends.length+' blend'+(fblends.length!==1?'s':'')+'</span>';
+    html+='<button onclick="addBlend(\''+f.id+'\')" style="margin-left:auto;padding:5px 12px;font-size:12px;background:#0071e3;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:500;">+ Add blend</button>';
+    html+='</div>';
+    if(!fblends.length){
+      html+='<div style="text-align:center;padding:1rem;color:#aeaeb2;font-size:13px;">No blends yet — click "Add blend" to create one.</div>';
+    } else {
+      fblends.forEach(function(b){
+        var usedIds=usedBlendSkuIds(f.id,b.id);
+        html+='<div style="background:#f9f9fb;border:1px solid #e5e5e5;border-radius:8px;padding:12px 16px;margin-bottom:10px;">';
+        html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">';
+        html+='<div style="display:flex;align-items:center;gap:8px;">';
+        html+='<span style="font-size:13px;color:#0071e3;">⬡</span>';
+        html+='<input type="text" value="'+b.name+'" onchange="renameBlend(\''+f.id+'\',\''+b.id+'\',this.value)" style="font-size:13px;font-weight:600;border:none;background:transparent;color:#1d1d1f;padding:0;outline:none;border-bottom:1px dashed #d2d2d7;width:180px;"/>';
+        html+='<span style="font-size:11px;color:#aeaeb2;">'+b.skuIds.length+' SKU'+(b.skuIds.length!==1?'s':'')+'</span>';
+        html+='</div>';
+        html+='<button onclick="deleteBlend(\''+f.id+'\',\''+b.id+'\')" style="padding:4px 10px;font-size:11px;color:#ff3b30;border:1px solid #ffd2d0;border-radius:6px;background:#fff;cursor:pointer;">✕ Delete</button>';
+        html+='</div>';
+        html+='<div style="display:flex;flex-wrap:wrap;gap:6px;">';
+        skus.forEach(function(s){
+          var on=b.skuIds.indexOf(s.id)!==-1;
+          var blocked=usedIds.indexOf(s.id)!==-1;
+          if(on){
+            html+='<button onclick="toggleBlendSKU(\''+f.id+'\',\''+b.id+'\',\''+s.id+'\')" style="display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;background:#0071e3;color:#fff;border:none;cursor:pointer;">✓ '+s.code+'</button>';
+          } else if(blocked){
+            html+='<button disabled style="display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:20px;font-size:12px;background:#f5f5f7;color:#c7c7cc;border:1px dashed #e5e5e5;cursor:not-allowed;" title="Already assigned to another blend">'+s.code+'</button>';
+          } else {
+            html+='<button onclick="toggleBlendSKU(\''+f.id+'\',\''+b.id+'\',\''+s.id+'\')" style="display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:20px;font-size:12px;background:#f5f5f7;color:#6e6e73;border:1px solid #e5e5e5;cursor:pointer;">'+s.code+'</button>';
+          }
+        });
+        html+='</div></div>';
+      });
+    }
+    html+='</div>';
+  });
+  container.innerHTML=html;
+}
+
+function addBlend(fid){
+  if(!blends[fid])blends[fid]=[];
+  blends[fid].push({id:'b'+Date.now(),name:'New blend',skuIds:[]});
+  renderBlendMaster();
+}
+function deleteBlend(fid,bid){blends[fid]=(blends[fid]||[]).filter(function(b){return b.id!==bid;});renderBlendMaster();}
+function renameBlend(fid,bid,val){var b=(blends[fid]||[]).find(function(b){return b.id===bid;});if(b)b.name=val;}
+function toggleBlendSKU(fid,bid,skuId){
+  var b=(blends[fid]||[]).find(function(b){return b.id===bid;});if(!b)return;
+  var idx=b.skuIds.indexOf(skuId);
+  if(idx!==-1)b.skuIds.splice(idx,1);else b.skuIds.push(skuId);
+  renderBlendMaster();
+}
+
+function renderBlendPlan(){
+  var body=document.getElementById('blend-plan-body');
+  if(!body)return;
+  var month=document.getElementById('bp-month').value;
+  var rows='';
+  var hasAny=false;
+  factories.forEach(function(f,fi){
+    var fblends=blends[f.id]||[];
+    if(!fblends.length)return;
+    hasAny=true;
+    rows+='<tr style="background:#f9f9fb;"><td colspan="4" style="font-weight:600;font-size:12px;color:#6e6e73;padding:7px 12px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+FCOLS[fi%FCOLS.length]+';margin-right:6px;vertical-align:middle;"></span>'+f.code+'</td></tr>';
+    var factoryTotal=0;
+    fblends.forEach(function(b){
+      var total=b.skuIds.reduce(function(sum,sid){
+        var combos=getCombos().filter(function(c){return c.skuId===sid&&factorySkuMap[c.key]===f.id;});
+        combos.forEach(function(c){var d=getFPRaw(c.key,month)||{};sum+=d.production||0;});
+        return sum;
+      },0);
+      factoryTotal+=total;
+      var skuLabels=b.skuIds.map(function(sid){var s=getSKU(sid);return s?s.code:sid;}).join(', ')||'—';
+      rows+='<tr>'+
+        '<td style="font-size:12px;color:#aeaeb2;">'+f.code+'</td>'+
+        '<td><span style="font-weight:600;color:#1d1d1f;">'+b.name+'</span></td>'+
+        '<td style="font-size:11px;color:#6e6e73;">'+skuLabels+'</td>'+
+        '<td style="text-align:right;font-weight:600;color:#1d1d1f;">'+total.toLocaleString()+'</td>'+
+      '</tr>';
+    });
+    rows+='<tr style="background:#e8f0fe;">'+
+      '<td colspan="3" style="text-align:right;font-size:12px;font-weight:600;color:#1a73e8;padding:8px 12px;">'+f.code+' total</td>'+
+      '<td style="text-align:right;font-weight:600;color:#1a73e8;padding:8px 12px;">'+factoryTotal.toLocaleString()+'</td>'+
+    '</tr>';
+  });
+  body.innerHTML=hasAny?rows:'<tr><td colspan="4" style="text-align:center;padding:2rem;color:#aeaeb2;font-size:13px;">No blends defined yet. Set up the Blend master first.</td></tr>';
 }
 
 // Start on factory plan tab
